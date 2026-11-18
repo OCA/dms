@@ -10,7 +10,7 @@ import os
 from odoo import Command
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import new_test_user
-from odoo.tests.common import users
+from odoo.tests.common import tagged, users
 from odoo.tools import mute_logger
 
 from .common import StorageDatabaseBaseCase
@@ -338,6 +338,7 @@ class DirectoryTestCaseBase(StorageDatabaseBaseCase):
         self.assertTrue(directory.permission_write)
 
 
+@tagged("post_install", "-at_install")
 class DirectoryMailTestCase(StorageDatabaseBaseCase):
     @classmethod
     def setUpClass(cls):
