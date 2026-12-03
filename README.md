@@ -22,7 +22,7 @@ Available addons
 ----------------
 addon | version | maintainers | summary
 --- | --- | --- | ---
-[dms](dms/) | 19.0.1.1.10 |  | Document Management System for Odoo
+[dms](dms/) | 19.0.1.1.11 |  | Document Management System for Odoo
 
 [//]: # (end addons)
 
