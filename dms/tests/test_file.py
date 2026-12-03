@@ -232,6 +232,10 @@ class FileFilestoreTestCase(StorageFileBaseCase):
         )
         file_pdf.name = "Document_05.pdf"
         self.assertEqual(file_pdf.extension, "pdf", msg="PDF extension with extension")
+        # empty file
+        file_pdf.extension = False
+        file_pdf.content = False
+        self.assertEqual(file_pdf.extension, "pdf", msg="PDF extension with extension")
 
     def test_wizard_dms_file_move(self):
         file3 = self.create_file(directory=self.sub_directory_x)
