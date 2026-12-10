@@ -5,7 +5,7 @@
 
 import base64
 
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import new_test_user
 from odoo.tests.common import users
 from odoo.tools import mute_logger
@@ -261,4 +261,33 @@ class FileFilestoreTestCase(StorageFileBaseCase):
         )
         self.assertEqual(
             file3.directory_id, self.directory, msg="File3 has a new directory"
+        )
+
+    def test_binary_max_size(self):
+        # Without ir.config.parameter value > 25
+        self.assertEqual(self.env["dms.file"]._get_binary_max_size(), 25)
+        # 2 MB file size > OK
+        self.create_file(
+            directory=self.sub_directory_x,
+            content=base64.b64encode(b"x" * (2 * 1024 * 1024)).decode(),
+        )
+        # Set limit to 1 MB
+        self.env["ir.config_parameter"].sudo().set_param("dms.binary_max_size", "1")
+        # 1 MB file size > OK
+        self.create_file(
+            directory=self.sub_directory_x,
+            content=base64.b64encode(b"x" * (1 * 1024 * 1024)).decode(),
+        )
+        # 2 MB file size > KO
+        with self.assertRaisesRegex(ValidationError, "The maximum upload size is 1 MB"):
+            self.create_file(
+                directory=self.sub_directory_x,
+                content=base64.b64encode(b"x" * (2 * 1024 * 1024)).decode(),
+            )
+        # Set limit to 0 MB > No limit
+        self.env["ir.config_parameter"].sudo().set_param("dms.binary_max_size", "0")
+        # 2 MB file size (again) > OK
+        self.create_file(
+            directory=self.sub_directory_x,
+            content=base64.b64encode(b"x" * (2 * 1024 * 1024)).decode(),
         )
