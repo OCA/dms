@@ -18,7 +18,7 @@
                     <block title="File Upload">
                         <setting
                             string="File Size"
-                            help="Define the maximum upload size of a file in MB"
+                            help="Define the maximum upload size of a file in MB (0 MB - No limit)"
                         >
                             <field name="documents_binary_max_size" />
                         </setting>
