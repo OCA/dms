@@ -875,8 +875,8 @@ msgstr "Definire le estensioni di file vietate"
 
 #. module: dms
 #: model_terms:ir.ui.view,arch_db:dms.res_config_settings_view_form
-msgid "Define the maximum upload size of a file in MB"
-msgstr "Definire la dimensione massina di caricamento in MB"
+msgid "Define the maximum upload size of a file in MB (0 MB - No limit)"
+msgstr ""
 
 #. module: dms
 #: model:ir.model.fields,help:dms.field_res_config_settings__documents_forbidden_extensions
@@ -2364,6 +2364,9 @@ msgstr "exe,msi"
 #: model_terms:ir.ui.view,arch_db:dms.view_dms_directory_form
 msgid "mail.catchall.domain"
 msgstr "mail.catchall.domain"
+
+#~ msgid "Define the maximum upload size of a file in MB"
+#~ msgstr "Definire la dimensione massina di caricamento in MB"
 
 #~ msgid "An error occurred during the upload"
 #~ msgstr "Si è verificato un errore durante il caricamento"
