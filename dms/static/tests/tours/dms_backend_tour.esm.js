@@ -36,7 +36,7 @@ registry.category("web_tour.tours").add("dms_backend_file_views_tour", {
         },
         {
             content: "Drop zone is shown",
-            trigger: ".o_dropzone",
+            trigger: ".o_dms_dropzone",
             run: () =>
                 dispatchDragEvent("drop", [
                     new File(["tour upload"], "tour_upload.txt", {type: "text/plain"}),
