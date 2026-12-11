@@ -10,7 +10,7 @@
         t-inherit-mode="primary"
     >
         <xpath expr="//div[hasclass('o_kanban_renderer')]" position="before">
-            <div t-if="dragState.showDragZone" class="o_dropzone">
+            <div t-if="dragState.showDragZone" class="o_dms_dropzone">
                 <i class="fa fa-cloud-upload fa-10x" />
             </div>
         </xpath>
