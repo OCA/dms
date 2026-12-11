@@ -819,7 +819,7 @@ msgstr "Verbotene Dateiendungen festlegen"
 
 #. module: dms
 #: model_terms:ir.ui.view,arch_db:dms.res_config_settings_view_form
-msgid "Define the maximum upload size of a file in MB"
+msgid "Define the maximum upload size of a file in MB (0 MB - No limit)"
 msgstr ""
 
 #. module: dms
