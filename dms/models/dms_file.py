@@ -534,12 +534,11 @@ class DMSFile(models.Model):
 
     @api.constrains("size")
     def _check_size(self):
-        if self.filtered(
-            lambda rec: rec.size > self._get_binary_max_size() * 1024 * 1024
+        max_size = self._get_binary_max_size()
+        if max_size > 0 and self.filtered(
+            lambda rec: rec.size > max_size * 1024 * 1024
         ):
-            raise ValidationError(
-                _("The maximum upload size is %s MB.") % self._get_binary_max_size()
-            )
+            raise ValidationError(_("The maximum upload size is %s MB.") % max_size)
 
     # Create, Update, Delete
     def _inverse_content(self):
