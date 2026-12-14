@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-05-23 17:47+0000\n"
+"PO-Revision-Date: 2026-12-14 16:23+0000\n"
 "Last-Translator: Pablo Castelo <pablocv@gmx.es>\n"
 "Language-Team: none\n"
 "Language: gl\n"
@@ -14,7 +14,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.15.2\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: dms_field
 #: model:ir.model,name:dms_field.model_ir_actions_act_window_view
@@ -44,8 +44,9 @@ msgstr "Agregar arquivo: "
 
 #. module: dms_field
 #: model:dms.access.group,name:dms_field.access_group_demo
+#, fuzzy
 msgid "Admin (dms_field module)"
-msgstr ""
+msgstr "Admin (módulo dms_field)"
 
 #. module: dms_field
 #. odoo-javascript
@@ -69,8 +70,9 @@ msgstr "Compañía"
 
 #. module: dms_field
 #: model:ir.model,name:dms_field.model_res_partner
+#, fuzzy
 msgid "Contact"
-msgstr ""
+msgstr "Contacto"
 
 #. module: dms_field
 #. odoo-javascript
@@ -124,8 +126,9 @@ msgstr "Árbore DMS"
 
 #. module: dms_field
 #: model:ir.model.fields,field_description:dms_field.field_dms_access_group__dms_field_ref
+#, fuzzy
 msgid "DMS field reference"
-msgstr ""
+msgstr "Referencia do campo DMS"
 
 #. module: dms_field
 #. odoo-javascript
@@ -229,8 +232,9 @@ msgstr "Última Actualización o"
 
 #. module: dms_field
 #: model:ir.model,name:dms_field.model_dms_field_mixin
+#, fuzzy
 msgid "Mixin to use DMS Field"
-msgstr ""
+msgstr "Mixin para usar o campo DMS"
 
 #. module: dms_field
 #: model:ir.model.fields,field_description:dms_field.field_dms_field_template__model_id
@@ -295,8 +299,9 @@ msgstr "Previsualizar"
 
 #. module: dms_field
 #: model:ir.model,name:dms_field.model_dms_access_group
+#, fuzzy
 msgid "Record Access Groups"
-msgstr ""
+msgstr "Grupos de acceso a rexistros"
 
 #. module: dms_field
 #. odoo-javascript
@@ -358,9 +363,9 @@ msgstr "Xa hai un modelo creado para este modelo."
 #. module: dms_field
 #. odoo-python
 #: code:addons/dms_field/models/dms_access_group.py:0
-#, python-format
+#, fuzzy, python-format
 msgid "There is already an access group created for this record."
-msgstr ""
+msgstr "Xa hai un grupo de acceso creado para este rexistro."
 
 #. module: dms_field
 #. odoo-python
