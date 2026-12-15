@@ -46,7 +46,11 @@ patch(Attachment.prototype, {
         }
         return `https://www.youtube.com/embed/${token}`;
     },
+    // Only dms.file records need dms URLs: other attachments should rely on the standard ones.
     get defaultSource() {
+        if (this.model_name !== "dms.file") {
+            return super.defaultSource;
+        }
         if (this.isImage) {
             return this._handleImage();
         }
@@ -71,6 +75,9 @@ patch(Attachment.prototype, {
         return `/web/content/${this.id}${accessToken}`;
     },
     get downloadUrl() {
+        if (this.model_name !== "dms.file") {
+            return super.downloadUrl;
+        }
         if (
             !this.accessToken &&
             this.originThread &&
