@@ -337,6 +337,51 @@ class DirectoryTestCaseBase(StorageDatabaseBaseCase):
         self.assertTrue(directory.permission_unlink)
         self.assertTrue(directory.permission_write)
 
+    def test_ensure_recursive_with_suffix(self):
+        path = "level1/level2/level3/myfile.jpg"
+        final_directory = self.directory_model.ensure_recursive(path, self.directory)
+        self.assertEqual(final_directory.name, "level3")
+        self.assertEqual(final_directory.parent_id.name, "level2")
+        self.assertEqual(final_directory.parent_id.parent_id.name, "level1")
+        self.assertEqual(final_directory.parent_id.parent_id.parent_id, self.directory)
+
+    def test_ensure_recursive_with_root_slash(self):
+        path = "/level1/level2/level3/"
+        final_directory = self.directory_model.ensure_recursive(path, self.directory)
+        self.assertEqual(final_directory.name, "level3")
+        self.assertEqual(final_directory.parent_id.name, "level2")
+        self.assertEqual(final_directory.parent_id.parent_id.name, "level1")
+        self.assertEqual(final_directory.parent_id.parent_id.parent_id, self.directory)
+
+    def test_ensure_recursive_just_file(self):
+        path = "myfile.jpg"
+        final_directory = self.directory_model.ensure_recursive(path, self.directory)
+        self.assertEqual(final_directory, self.directory)
+
+    def test_ensure_recursive_with_existing_directory(self):
+        existing_directory = self.create_directory(
+            storage=self.storage, directory=self.directory, name="level1"
+        )
+        path = "level1/level2/level3/"
+        final_directory = self.directory_model.ensure_recursive(path, self.directory)
+        self.assertEqual(final_directory.name, "level3")
+        self.assertEqual(final_directory.parent_id.name, "level2")
+        self.assertEqual(final_directory.parent_id.parent_id.name, "level1")
+        self.assertEqual(final_directory.parent_id.parent_id, existing_directory)
+        self.assertEqual(final_directory.parent_id.parent_id.parent_id, self.directory)
+
+        # Check that calling ensure_recursive again does not create duplicate
+        # directories.
+        new_final_directory = self.directory_model.ensure_recursive(
+            path, self.directory
+        )
+        self.assertEqual(new_final_directory, final_directory)
+        self.assertEqual(new_final_directory.parent_id, final_directory.parent_id)
+        self.assertEqual(new_final_directory.parent_id.parent_id, existing_directory)
+        self.assertEqual(
+            new_final_directory.parent_id.parent_id.parent_id, self.directory
+        )
+
 
 @tagged("post_install", "-at_install")
 class DirectoryMailTestCase(StorageDatabaseBaseCase):

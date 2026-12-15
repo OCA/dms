@@ -121,9 +121,11 @@ class DocumentsBaseCase(BaseCommon):
         )
 
     @classmethod
-    def create_directory(cls, storage=False, directory=False, model_id=False):
+    def create_directory(
+        cls, storage=False, directory=False, model_id=False, name=False
+    ):
         record = Form(cls.directory_model)
-        record.name = uuid.uuid4().hex
+        record.name = name or uuid.uuid4().hex
         record.is_root_directory = True
         if model_id and storage.save_type == "attachment":
             # set storage_id_save_type to attachment, making model visible

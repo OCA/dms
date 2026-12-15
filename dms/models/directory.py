@@ -10,6 +10,7 @@ import logging
 import os
 from ast import literal_eval
 from collections import defaultdict
+from pathlib import Path
 from typing import Literal  # noqa # pylint: disable=unused-import
 
 from odoo import _, api, fields, models, tools
@@ -786,3 +787,37 @@ class DmsDirectory(models.Model):
             searchpanel_default_directory_id=self.id,
         )
         return action
+
+    @api.returns("dms.directory")
+    @api.model
+    def ensure_recursive(self, path, directory_id):
+        """Ensure that the directory structure for the given path exists
+        Returns the final directory record.
+        """
+        directory = directory_id
+        if type(directory_id) is int:
+            directory = self.browse(directory_id)
+        if type(path) is str:
+            path = Path(path)
+        if path.suffix:
+            path = path.parent
+        if path.anchor:
+            path = path.relative_to(path.anchor)
+        if not path.parts:
+            return directory
+        part_to_ensure = path.parts[0]
+        sub_directory = directory.child_directory_ids.filtered(
+            lambda d: d.name == part_to_ensure
+        )
+        if not sub_directory:
+            sub_directory = self.create(
+                {
+                    "name": part_to_ensure,
+                    "parent_id": directory.id,
+                }
+            )
+        if len(path.parts) > 1:
+            return self.ensure_recursive(
+                path.relative_to(part_to_ensure), sub_directory
+            )
+        return sub_directory
