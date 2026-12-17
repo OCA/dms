@@ -1,0 +1,10 @@
+.o_dms_dropzone {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #aaaa;
+    pointer-events: none;
+}

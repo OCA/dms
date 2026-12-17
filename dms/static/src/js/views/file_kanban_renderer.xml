@@ -10,7 +10,7 @@
         t-inherit-mode="primary"
     >
         <xpath expr="//div[hasclass('o_kanban_renderer')]" position="before">
-            <div t-if="this.dragState.showDragZone" class="o_dropzone">
+            <div t-if="this.dragState.showDragZone" class="o_dms_dropzone">
                 <i class="oi oi-10x" data-icon="cloud_upload" />
             </div>
         </xpath>
