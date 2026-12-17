@@ -57,3 +57,11 @@ There is an action called `action_dms_file_wizard_selector` to open a
 wizard to list files in kanban view. This can be used (example
 dms_attachment_link module) to add a button in kanban view with the
 action we need.
+
+# File Size
+
+You can configure a maximum file size (25 MB by default) under
+*Documents -\> Configuration -\> General Settings -\> File Upload*
+
+Setting the value to 0 disables the size limit. In this case, the effective
+limit will depend on the configuration of the reverse proxy.
