@@ -521,7 +521,11 @@ class DMSFile(models.Model):
                 lambda file, record=record: file.name == record.name and file != record
             ):
                 raise ValidationError(
-                    _("A file with the same name already exists in this directory.")
+                    _("A file with the name %(name)s already exists in %(directory)s.")
+                    % {
+                        "name": record.name,
+                        "directory": record.directory_id.complete_name,
+                    }
                 )
 
     @api.constrains("extension")

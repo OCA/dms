@@ -7,6 +7,45 @@ import {useBus, useService} from "@web/core/utils/hooks";
 import {useEffect, useRef, useState} from "@odoo/owl";
 import {_t} from "@web/core/l10n/translation";
 
+export async function getEntries(entry) {
+    const files = [];
+    if (entry.isFile) {
+        const file = await new Promise((resolve, reject) => {
+            entry.file(resolve, reject);
+        });
+        const lastIndex = entry.fullPath.lastIndexOf("/");
+        const path = entry.fullPath.slice(0, lastIndex);
+        files.push({file, path});
+    } else if (entry.isDirectory) {
+        const reader = entry.createReader();
+        await new Promise((resolve, reject) => {
+            reader.readEntries(async (entries) => {
+                for (const e of entries) {
+                    files.push(...(await getEntries(e)));
+                }
+                resolve();
+            }, reject);
+        });
+    }
+    return files;
+}
+
+export async function getDroppedEntries(ev) {
+    const droppedItems = Array.from(ev.dataTransfer.items, (item) => ({
+        entry: item.webkitGetAsEntry(),
+        file: item.kind === "file" ? item.getAsFile() : null,
+    }));
+    const entries = await Promise.all(
+        droppedItems.map(async ({entry, file}) => {
+            if (entry) {
+                return getEntries(entry);
+            }
+            return file ? [{file, path: file.name}] : [];
+        })
+    );
+    return entries.flat();
+}
+
 export function createFileDropZoneExtension() {
     return {
         setup() {
@@ -53,8 +92,12 @@ export function createFileDropZoneExtension() {
         async onDrop(ev) {
             ev.preventDefault();
             this.dragState.showDragZone = false;
+            const entries = await getDroppedEntries(ev);
+            const files = entries.map(({file}) => file);
+            const paths = entries.map(({path}) => path);
             await this.env.bus.trigger("change_file_input", {
-                files: ev.dataTransfer.files,
+                files,
+                paths,
             });
         },
     };
@@ -70,8 +113,7 @@ export function createFileUploadExtension() {
             this.fileInput = useRef("fileInput");
 
             useBus(this.env.bus, "change_file_input", async (ev) => {
-                this.fileInput.el.files = ev.detail.files;
-                await this.onChangeFileInput();
+                await this.onChangeFileInput(ev);
             });
         },
 
@@ -79,8 +121,10 @@ export function createFileUploadExtension() {
             this.fileInput.el.click();
         },
 
-        async onChangeFileInput() {
+        async onChangeFileInput(ev) {
             const self = this;
+            const files = ev.detail?.files || [...this.fileInput.el.files];
+            const paths = ev.detail?.paths;
             const controllerID = this.actionService.currentController.jsId;
             // Search the correct directory_id value according to the domain
             let directory_id = false;
@@ -103,12 +147,19 @@ export function createFileUploadExtension() {
                     type: "danger",
                 });
             }
+            // Dropped directory can be without any files
+            if (!files.length) {
+                return;
+            }
 
             const params = {
                 csrf_token: odoo.csrf_token,
-                ufile: [...this.fileInput.el.files],
+                ufile: files,
                 directory_id: directory_id,
             };
+            if (paths) {
+                params.paths = paths;
+            }
 
             const fileData = await this.http.post(
                 "/web/binary/upload_dms_file",
@@ -123,6 +174,11 @@ export function createFileUploadExtension() {
                         sticky: true,
                     });
                 }
+            }
+            const searchPanelInfo = this.env.searchModel.searchPanelInfo;
+            if (searchPanelInfo) {
+                searchPanelInfo.loaded = false;
+                searchPanelInfo.shouldReload = true;
             }
             self.actionService.restore(controllerID);
         },
