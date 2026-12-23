@@ -2,7 +2,6 @@
 # Copyright 2024 Tecnativa - Víctor Martínez
 # License LGPL-3.0 or later (http://www.gnu.org/licenses/lgpl).
 
-from odoo import fields
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import new_test_user
 from odoo.tools import mute_logger
@@ -17,7 +16,7 @@ class TestDmsField(BaseCommon):
         cls.env = cls.env(context=dict(cls.env.context, test_dms_field=True))
         cls.user_a = new_test_user(cls.env, login="test-user-a")
         cls.group = cls.env["res.groups"].create(
-            {"name": "Test group", "users": [(4, cls.user_a.id)]}
+            {"name": "Test group", "user_ids": [(4, cls.user_a.id)]}
         )
         cls.user_b = new_test_user(cls.env, login="test-user-b")
         cls.template = cls.env.ref("dms_field.field_template_partner")
@@ -162,8 +161,8 @@ class TestDmsField(BaseCommon):
 
     def test_creation_process_01_with_parent(self):
         self.assertFalse(self.partner.dms_directory_ids)
-        self.template.parent_directory_id = fields.first(
-            self.template.storage_id.root_directory_ids
+        self.template.parent_directory_id = (
+            self.template.storage_id.root_directory_ids[:1]
         )
         template = self.env["dms.field.template"].with_context(
             res_model=self.partner._name, res_id=self.partner.id
@@ -197,8 +196,8 @@ class TestDmsField(BaseCommon):
         self.assertFalse(partner_2.dms_directory_ids)
 
     def test_creation_process_02_with_parent(self):
-        self.template.parent_directory_id = fields.first(
-            self.template.storage_id.root_directory_ids
+        self.template.parent_directory_id = (
+            self.template.storage_id.root_directory_ids[:1]
         )
         partner_1 = self.env["res.partner"].create({"name": "Test partner 1"})
         partner_1.invalidate_model()
@@ -244,6 +243,29 @@ class TestDmsField(BaseCommon):
             {"id": directory.id, "name": directory.name},
             directory.search_read_parents(fields=["id", "name"]),
         )
+
+    def test_search_parents_top_level(self):
+        Directory = self.env["dms.directory"]
+        family = self.directory | self.subdirectory_1 | self.subdirectory_2
+        family_domain = [("id", "in", family.ids)]
+        self.assertEqual(Directory.search_parents(family_domain), self.directory)
+        self.assertEqual(Directory.search_parents(family_domain, count=True), 1)
+        # A child whose parent is outside the result is top level itself.
+        children = self.subdirectory_1 | self.subdirectory_2
+        children_domain = [("id", "in", children.ids)]
+        self.assertEqual(Directory.search_parents(children_domain), children)
+        self.assertEqual(
+            Directory.search_parents(children_domain, order="name desc").ids,
+            [self.subdirectory_2.id, self.subdirectory_1.id],
+        )
+        self.assertEqual(
+            Directory.search_parents(
+                children_domain, order="name desc", offset=1, limit=1
+            ),
+            self.subdirectory_1,
+        )
+        self.assertFalse(Directory.search_parents([(0, "=", 1)]))
+        self.assertEqual(Directory.search_parents([(0, "=", 1)], count=True), 0)
 
     def test_child_values(self):
         """Values of the child directory in the template
