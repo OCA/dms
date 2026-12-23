@@ -267,6 +267,24 @@ class TestDmsField(BaseCommon):
         self.assertFalse(Directory.search_parents([(0, "=", 1)]))
         self.assertEqual(Directory.search_parents([(0, "=", 1)], count=True), 0)
 
+    def test_web_save_keeps_directories_key(self):
+        """The web client reads every requested field after a save."""
+        user = new_test_user(
+            self.env,
+            login="test-partner-manager",
+            groups="base.group_user,base.group_partner_manager",
+        )
+        specification = {"name": {}, "dms_directory_ids": {"fields": {"name": {}}}}
+        result = self.partner.with_user(user).web_save(
+            {"name": "Renamed partner"}, specification
+        )
+        self.assertEqual(result[0]["name"], "Renamed partner")
+        self.assertEqual(result[0]["dms_directory_ids"], [])
+        result = self.partner.with_user(user).web_save(
+            {"name": "Renamed again"}, {"name": {}, "dms_directory_ids": {}}
+        )
+        self.assertEqual(result[0]["dms_directory_ids"], [])
+
     def test_child_values(self):
         """Values of the child directory in the template
         are propagated to the new directories."""

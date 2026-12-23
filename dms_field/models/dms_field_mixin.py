@@ -34,10 +34,29 @@ class DMSFieldMixin(models.AbstractModel):
         to the directory, which is why this hack is done.
         """
         f_name = "dms_directory_ids"
+        field_spec = None
         if f_name not in vals and f_name in specification and not self[f_name]:
-            del specification[f_name]
-        res = super().web_save(vals, specification, next_id)
-        return res
+            field_spec = specification.pop(f_name)
+        result = super().web_save(vals, specification, next_id)
+        if field_spec is not None:
+            # The web client expects every requested field in the result, so
+            # return the directories the user can read instead of no key.
+            directory_model = self.env["dms.directory"]
+            sub_spec = field_spec.get("fields")
+            for values in result:
+                directories = directory_model.browse()
+                if directory_model.has_access("read"):
+                    directories = directory_model.search(
+                        [
+                            ("res_model", "=", self._name),
+                            ("res_id", "=", values["id"]),
+                            ("storage_id.save_type", "!=", "attachment"),
+                        ]
+                    )
+                values[f_name] = (
+                    directories.web_read(sub_spec) if sub_spec else directories.ids
+                )
+        return result
 
     @api.model
     def models_to_track_dms_field_template(self):
