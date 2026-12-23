@@ -9,11 +9,32 @@ import {
     useState,
 } from "@odoo/owl";
 import {loadBundle, loadCSS, loadJS} from "@web/core/assets";
+import {FileModel} from "@web/core/file_viewer/file_model";
 import {FormViewDialog} from "@web/views/view_dialogs/form_view_dialog";
 import {_t} from "@web/core/l10n/translation";
 import {download} from "@web/core/network/download";
 import {useFileViewer} from "@web/core/file_viewer/file_viewer_hook";
 import {useService} from "@web/core/utils/hooks";
+
+/**
+ * A dms.file in the file viewer. Its content is a field of dms.file, so the
+ * viewer must not treat its id as an ir.attachment id.
+ */
+export class DmsFileModel extends FileModel {
+    get urlRoute() {
+        return "/web/content";
+    }
+
+    get urlQueryParams() {
+        return {
+            id: this.id,
+            field: "content",
+            model: "dms.file",
+            filename_field: "name",
+            filename: this.name,
+        };
+    }
+}
 
 export class DmsListRenderer extends Component {
     setup() {
@@ -21,7 +42,6 @@ export class DmsListRenderer extends Component {
         this.extra_actions = useRef("extra_actions");
         this.dms_add_directory = useRef("dms_add_directory");
         this.nodeSelectedState = useState({data: {}});
-        this.store = useService("mail.store");
         this.fileViewer = useFileViewer();
         this.notification = useService("notification");
         this.dialog = useService("dialog");
@@ -320,19 +340,7 @@ export class DmsListRenderer extends Component {
             separator_after: false,
             icon: "fa fa-download",
             label: _t("Download"),
-            action: () => {
-                download({
-                    url: "/web/content",
-                    data: {
-                        id: node.data.data.id,
-                        download: true,
-                        field: "content",
-                        model: "dms.file",
-                        filename_field: "name",
-                        filename: node.data.data.filename,
-                    },
-                });
-            },
+            action: () => this.onDMSDownloadFile(node),
         };
         return menu;
     }
@@ -483,15 +491,34 @@ export class DmsListRenderer extends Component {
             resId: node.data.data.id,
         });
     }
+    onDMSDownloadFile(node) {
+        return download({
+            url: "/web/content",
+            data: {
+                id: node.data.data.id,
+                download: true,
+                field: "content",
+                model: "dms.file",
+                filename_field: "name",
+                filename: node.data.data.filename,
+            },
+        });
+    }
     onDMSPreviewFile(node) {
-        const attachment = this.store.Attachment.insert({
+        const file = Object.assign(new DmsFileModel(), {
             id: node.data.data.id,
-            filename: node.data.data.name,
             name: node.data.data.name,
             mimetype: node.data.data.mimetype,
-            model_name: node.data.resModel,
         });
-        this.fileViewer.open(attachment);
+        if (file.isViewable) {
+            this.fileViewer.open(file);
+            return;
+        }
+        this.notification.add(
+            _t("This file type cannot be previewed, so it was downloaded instead."),
+            {type: "info"}
+        );
+        return this.onDMSDownloadFile(node);
     }
     get showDragZone() {
         return (
