@@ -120,50 +120,22 @@ class DmsDirectory(models.Model):
     def _search_parents(
         self, domain=False, offset=0, limit=None, order=None, count=False
     ):
-        if not domain:
-            domain = []
+        """Return the ids (or the number) of the top level records for a domain.
+
+        A record is top level when it has no parent, or when its parent is
+        not part of the records the domain finds for the current user. The
+        subquery keeps record rules and lets the database apply the order,
+        offset and limit.
+        """
         self._check_parent_field()
-        self.check_access("read")
-        if Domain(domain) == Domain.FALSE:
-            return []
-        query = self._where_calc(domain)
-        self._apply_ir_rules(query, "read")
-        from_clause, from_params = query.from_clause
-        where_clause, where_clause_arguments = query.where_clause
-        parent_where = where_clause and (f" WHERE {where_clause}") or ""
-        parent_query = f'SELECT "{self._table}".id FROM ' + from_clause + parent_where
-        no_parent_clause = f'"{self._table}"."{self._parent_name}" IS NULL'
-        no_access_clause = (
-            f'"{self._table}"."{self._parent_name}" NOT IN ({parent_query})'
-        )
-        parent_clause = f"({no_parent_clause} OR {no_access_clause})"
-        order_by = f" ORDER BY {self._order_to_sql(order, self._where_calc([])).code}"
-        where_clause_params = where_clause_arguments
-        where_str = (
-            where_clause
-            and (f" WHERE {where_clause} AND {parent_clause}")
-            or (f" WHERE {parent_clause}")
+        domain = Domain(domain or [])
+        if domain.is_false():
+            return 0 if count else []
+        parent_name = self._parent_name
+        top_level = domain & (
+            Domain(parent_name, "=", False)
+            | Domain(parent_name, "not in", self._search(domain))
         )
         if count:
-            # pylint: disable=sql-injection
-            query_str = "SELECT count(1) FROM " + from_clause + where_str
-            self.env.cr.execute(query_str, where_clause_params)
-            return self.env.cr.fetchone()[0]
-        limit_str = limit and " limit %s" or ""
-        offset_str = offset and " offset %s" or ""
-        query_str = (
-            f'SELECT "{self._table}".id FROM '
-            + from_clause
-            + where_str
-            + order_by
-            + limit_str
-            + offset_str
-        )
-        complete_where_clause_params = where_clause_params + where_clause_arguments
-        if limit:
-            complete_where_clause_params.append(limit)
-        if offset:
-            complete_where_clause_params.append(offset)
-        # pylint: disable=sql-injection
-        self.env.cr.execute(query_str, complete_where_clause_params)
-        return list({x[0] for x in self.env.cr.fetchall()})
+            return self.search_count(top_level)
+        return self.search(top_level, offset=offset, limit=limit, order=order).ids
