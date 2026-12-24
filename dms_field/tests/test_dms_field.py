@@ -19,7 +19,10 @@ class TestDmsField(BaseCommon):
             {"name": "Test group", "user_ids": [(4, cls.user_a.id)]}
         )
         cls.user_b = new_test_user(cls.env, login="test-user-b")
-        cls.template = cls.env.ref("dms_field.field_template_partner")
+        cls.template = (
+            cls.env.ref("dms_field.field_template_partner", raise_if_not_found=False)
+            or cls._create_partner_template()
+        )
         cls.template.group_ids.group_ids = [(4, cls.group.id)]
         cls.template.group_ids.explicit_user_ids = [(4, cls.user_b.id)]
         cls.storage = cls.template.storage_id
@@ -43,6 +46,49 @@ class TestDmsField(BaseCommon):
             .with_context(skip_track_dms_field_template=True)
             .create({"name": "DEMO Partner"})
         )
+
+    def _other_root_directory(self):
+        """A root directory of the storage that is not the template's own."""
+        roots = self.template.storage_id.root_directory_ids
+        return (roots - self.template.dms_directory_ids)[:1]
+
+    @classmethod
+    def _create_partner_template(cls):
+        """The demo template, for databases installed without demo data."""
+        storage = cls.env["dms.storage"].create(
+            {"name": "Test storage", "save_type": "database"}
+        )
+        cls.env["dms.directory"].create(
+            {
+                "name": "Test root directory",
+                "storage_id": storage.id,
+                "is_root_directory": True,
+            }
+        )
+        access_group = cls.env["dms.access.group"].create(
+            {
+                "name": "Test access group",
+                "perm_create": True,
+                "perm_write": True,
+                "perm_unlink": True,
+                "explicit_user_ids": [(6, 0, [cls.env.ref("base.user_admin").id])],
+            }
+        )
+        template = cls.env["dms.field.template"].create(
+            {
+                "name": "Partner",
+                "storage_id": storage.id,
+                "model_id": cls.env.ref("base.model_res_partner").id,
+                "group_ids": [(6, 0, access_group.ids)],
+            }
+        )
+        template.with_context(
+            res_model=template._name, res_id=template.id
+        ).create_dms_directory()
+        # res_id is an integer, so the new directory does not reach the cached
+        # one2many by itself.
+        template.invalidate_recordset(["dms_directory_ids"])
+        return template
 
     def _create_directory_vals(self, record):
         return {
@@ -161,9 +207,7 @@ class TestDmsField(BaseCommon):
 
     def test_creation_process_01_with_parent(self):
         self.assertFalse(self.partner.dms_directory_ids)
-        self.template.parent_directory_id = self.template.storage_id.root_directory_ids[
-            :1
-        ]
+        self.template.parent_directory_id = self._other_root_directory()
         template = self.env["dms.field.template"].with_context(
             res_model=self.partner._name, res_id=self.partner.id
         )
@@ -196,9 +240,7 @@ class TestDmsField(BaseCommon):
         self.assertFalse(partner_2.dms_directory_ids)
 
     def test_creation_process_02_with_parent(self):
-        self.template.parent_directory_id = self.template.storage_id.root_directory_ids[
-            :1
-        ]
+        self.template.parent_directory_id = self._other_root_directory()
         partner_1 = self.env["res.partner"].create({"name": "Test partner 1"})
         partner_1.invalidate_model()
         directory_1 = partner_1.dms_directory_ids[0]
