@@ -27,7 +27,7 @@ class DmsDirectory(models.Model):
     _name = "dms.directory"
     _description = "Directory"
 
-    _inherit = [  # noqa: RUF012
+    _inherit = [
         "portal.mixin",
         "dms.security.mixin",
         "dms.mixins.thumbnail",

@@ -27,7 +27,7 @@ class DMSFile(models.Model):
     _name = "dms.file"
     _description = "File"
 
-    _inherit = [  # noqa: RUF012
+    _inherit = [
         "portal.mixin",
         "dms.security.mixin",
         "dms.mixins.thumbnail",
