@@ -1,0 +1,73 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* dms_directory_state
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"Language: it\n"
+
+#. module: dms_directory_state
+#: model:ir.model.fields,field_description:dms_directory_state.field_dms_access_group__perm_change_state
+msgid "Can Change Directory State"
+msgstr ""
+
+#. module: dms_directory_state
+#: model_terms:ir.ui.view,arch_db:dms_directory_state.view_dms_access_groups_tree
+#: model_terms:ir.ui.view,arch_db:dms_directory_state.view_dms_directory_form
+msgid "Change State"
+msgstr ""
+
+#. module: dms_directory_state
+#: model:ir.model,name:dms_directory_state.model_dms_directory
+msgid "Directory"
+msgstr ""
+
+#. module: dms_directory_state
+#: model:ir.model.fields.selection,name:dms_directory_state.selection__dms_directory__state__draft
+msgid "In Development"
+msgstr ""
+
+#. module: dms_directory_state
+#: model_terms:ir.ui.view,arch_db:dms_directory_state.search_dms_directory
+msgid "Not Obsolete"
+msgstr ""
+
+#. module: dms_directory_state
+#: model:ir.model.fields.selection,name:dms_directory_state.selection__dms_directory__state__obsolete
+msgid "Obsolete"
+msgstr ""
+
+#. module: dms_directory_state
+#: model:ir.model,name:dms_directory_state.model_dms_access_group
+msgid "Record Access Groups"
+msgstr ""
+
+#. module: dms_directory_state
+#: model:ir.model.fields.selection,name:dms_directory_state.selection__dms_directory__state__released
+msgid "Released"
+msgstr ""
+
+#. module: dms_directory_state
+#: model:ir.model.fields,field_description:dms_directory_state.field_dms_directory__state
+#: model_terms:ir.ui.view,arch_db:dms_directory_state.search_dms_directory
+msgid "State"
+msgstr ""
+
+#. module: dms_directory_state
+#: model:ir.model.fields,help:dms_directory_state.field_dms_access_group__perm_change_state
+msgid "This Group is allowed to change the State of a Directory."
+msgstr ""
+
+#. module: dms_directory_state
+#. odoo-python
+#: code:addons/dms_directory_state/models/dms_directory.py:0
+msgid "You are not allowed to change the state of %(dir_names)s."
+msgstr ""
